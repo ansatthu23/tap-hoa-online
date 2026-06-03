@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Quản Trị Admin</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; display: flex; background: #f4f4f9; }
+        .sidebar { background: #333; color: white; width: 250px; height: 100vh; padding: 20px; position: fixed; }
+        .sidebar a { display: block; color: white; padding: 12px; text-decoration: none; border-bottom: 1px solid #444; }
+        .main-content { margin-left: 270px; padding: 20px; width: 100%; }
+        .section-box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 8px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f8f9fa; }
+        .btn-add { background: #28a745; color: white; border: none; padding: 10px 20px; cursor: pointer; }
+        .btn-danger { background: #dc3545; color: white; border: none; padding: 6px 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <h2>🛡️ Admin Panel</h2>
+        <a href="index.html">🏠 Về trang chủ</a>
+        <a href="admin.html">📦 Quản lý sản phẩm</a>
+        <a href="admin-stat.html">📊 Thống kê doanh thu</a>
+        <button onclick="logout()" style="width:100%; margin-top:20px; background:#dc3545; color:white; border:none; padding:10px; cursor:pointer;">Đăng xuất</button>
+    </nav>
+
+    <main class="main-content">
+        <section class="section-box">
+            <h2>📦 Quản lý sản phẩm</h2>
+            <div class="form-group">
+                <label for="name">Tên sản phẩm:</label>
+                <input type="text" id="name" placeholder="Nhập tên sản phẩm">
+            </div>
+            <div class="form-group">
+                <label for="price">Giá:</label>
+                <input type="number" id="price" placeholder="Nhập giá">
+            </div>
+            <div class="form-group">
+                <label for="productImage">Chọn ảnh sản phẩm:</label>
+                <input type="file" id="productImage" accept="image/*">
+            </div>
+            <button class="btn-add" onclick="addProduct()">Thêm sản phẩm</button>
+            <table id="productTable"></table>
+        </section>
+
+        <section class="section-box">
+            <h2>🛒 Xử lý đơn hàng</h2>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Khách</th><th>Sản phẩm</th><th>Trạng thái</th><th>Hành động</th></tr>
+                </thead>
+                <tbody id="orderAdminBody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        // 1. Kiểm tra quyền
+        if (localStorage.getItem('role') !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        // 2. Hàm tải đơn hàng
+        async function loadOrders() {
+            try {
+                const res = await fetch('/api/orders/admin/stats');
+                const orders = await res.json();
+                const tbody = document.getElementById('orderAdminBody');
+                
+                tbody.innerHTML = orders.map(o => `
+                    <tr>
+                        <td>#${o.id}</td>
+                        <td>${o.username}</td>
+                        <td>${o.products}</td>
+                        <td>
+                            <select onchange="updateStatus(${o.id}, this.value)">
+                                <option value="Đang xử lý" ${o.status === 'Đang xử lý' ? 'selected' : ''}>Đang xử lý</option>
+                                <option value="Đã giao" ${o.status === 'Đã giao' ? 'selected' : ''}>Đã giao</option>
+                                <option value="Đã hủy" ${o.status === 'Đã hủy' ? 'selected' : ''}>Đã hủy</option>
+                            </select>
+                        </td>
+                        <td><button onclick="deleteOrder(${o.id})" class="btn-danger">Xóa</button></td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Lỗi tải đơn hàng:", err);
+            }
+        }
+
+        // 3. Hàm cập nhật trạng thái
+        async function updateStatus(id, status) {
+            await fetch('/api/orders/update-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, status })
+            });
+            alert('Đã cập nhật trạng thái!');
+        }
+
+        // 4. Hàm xóa đơn hàng
+        async function deleteOrder(id) {
+            if (!confirm('Bạn có chắc muốn xóa đơn này?')) return;
+            await fetch(`/api/orders/cancel/${id}`, { method: 'DELETE' });
+            loadOrders();
+        }
+
+        // 5. Đăng xuất
+        function logout() { 
+            localStorage.clear(); 
+            window.location.href = 'index.html'; 
+        }
+
+        // Gọi hàm khi trang tải
+        loadOrders();
+        // Bạn có thể thêm hàm loadProducts() của bạn vào đây
+    </script>
+</body>
+</html>

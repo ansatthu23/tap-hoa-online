@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống kê Doanh thu</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { margin: 0; display: flex; background: #f4f4f9; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Sidebar - Phong cách Admin */
+        .sidebar { background: #2c3e50; color: white; width: 250px; height: 100vh; position: fixed; padding: 20px; }
+        .sidebar h2 { font-size: 1.2rem; margin-bottom: 20px; }
+        .sidebar a { display: block; color: #bdc3c7; padding: 12px; text-decoration: none; border-bottom: 1px solid #34495e; transition: 0.3s; }
+        .sidebar a:hover { color: white; background: #34495e; }
+        
+        /* Nội dung chính */
+        .main-content { margin-left: 250px; padding: 30px; width: 100%; }
+        
+        /* Card hiển thị tổng tiền */
+        .revenue-card { background: #27ae60; color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .revenue-card h3 { margin: 0 0 10px 0; font-weight: normal; font-size: 1rem; }
+        .revenue-card h2 { margin: 0; font-size: 2rem; }
+        
+        /* Bảng dữ liệu */
+        table { width: 100%; background: white; border-radius: 12px; border-collapse: collapse; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; color: #333; }
+        tr:hover { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>🛡️ Admin Panel</h2>
+        <a href="index.html">🏠 Trang chủ</a>
+        <a href="admin.html">📦 Quản lý sản phẩm</a>
+        <a href="admin-stat.html" style="color:white; background:#34495e;">📊 Thống kê doanh thu</a>
+    </div>
+
+    <div class="main-content">
+        <h1>Thống kê tài chính</h1>
+        
+        <div class="revenue-card">
+            <h3>Tổng doanh thu toàn hệ thống:</h3>
+            <h2 id="total-revenue">0 VND</h2>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Ngày đặt</th>
+                </tr>
+            </thead>
+            <tbody id="statBody">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Kiểm tra quyền Admin
+        if (localStorage.getItem('role') !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        // 2. Fetch dữ liệu từ Backend
+        fetch('/api/orders/admin/stats')
+            .then(res => res.json())
+            .then(data => {
+                const statBody = document.getElementById('statBody');
+                let total = 0;
+                
+                if (data.length === 0) {
+                    statBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Chưa có đơn hàng nào.</td></tr>';
+                    return;
+                }
+
+                statBody.innerHTML = data.map(order => {
+                    // Chuyển đổi giá trị sang số để tính toán
+                    let amount = parseFloat(order.total) || 0;
+                    total += amount;
+                    
+                    return `<tr>
+                        <td>#${order.id}</td>
+                        <td>${order.username}</td>
+                        <td>${amount.toLocaleString()} VND</td>
+                        <td>${new Date(order.order_date).toLocaleDateString()}</td>
+                    </tr>`;
+                }).join('');
+
+                // 3. Hiển thị tổng doanh thu
+                document.getElementById('total-revenue').innerText = total.toLocaleString() + ' VND';
+            })
+            .catch(err => {
+                console.error('Lỗi khi tải dữ liệu thống kê:', err);
+                document.getElementById('statBody').innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Lỗi tải dữ liệu từ máy chủ.</td></tr>';
+            });
+    </script>
+</body>
+</html>

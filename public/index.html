@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạp Hóa Online</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .navbar { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 50px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+        .search-container { text-align: center; margin: 30px 0; }
+        .search-container input { padding: 10px; width: 300px; border: 1px solid #ddd; border-radius: 5px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding: 20px; }
+        .product-card { border: 1px solid #eee; padding: 15px; text-align: center; border-radius: 8px; }
+        .product-card img { max-width: 100%; height: 150px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>🛒 Tạp Hóa Online</h2>
+        <div class="nav-links" id="auth-section"></div>
+    </nav>
+
+    <div class="main-content">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm...">
+            <button class="btn btn-primary" onclick="searchProducts()">🔍 Tìm kiếm</button>
+        </div>
+
+        <h1 style="text-align: center; margin: 20px 0;">Sản phẩm nổi bật</h1>
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <script>
+        // 1. Xử lý hiển thị menu
+        const authSection = document.getElementById('auth-section');
+        const savedUsername = localStorage.getItem('username');
+        const userRole = localStorage.getItem('role');
+
+        if (savedUsername) {
+            let menuHtml = `
+                <a href="order-history.html" class="btn btn-primary">📦 Lịch sử ĐH</a>
+                <a href="cart.html" class="btn btn-primary">Giỏ hàng 🛒</a>
+            `;
+            if (userRole === 'admin') menuHtml += `<a href="admin.html" class="btn" style="background:purple; color:white;">🛡️ Quản trị</a>`;
+            menuHtml += `<span>Xin chào, <strong>${savedUsername}</strong>!</span>
+                         <button onclick="logout()" class="btn btn-danger">Đăng xuất</button>`;
+            authSection.innerHTML = menuHtml;
+        } else {
+            authSection.innerHTML = `
+                <a href="cart.html" class="btn btn-primary">Giỏ hàng 🛒</a>
+                <a href="login.html" class="btn btn-primary">Đăng nhập</a>
+                <a href="register.html" class="btn btn-primary" style="background:#28a745;">Đăng ký</a>
+            `;
+        }
+
+        function logout() { localStorage.clear(); window.location.reload(); }
+
+        // 2. Render danh sách sản phẩm
+        function renderProducts(products) {
+            const grid = document.getElementById('productGrid');
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; width:100%;">Không tìm thấy sản phẩm nào!</p>';
+                return;
+            }
+            grid.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <img src="${p.image_url || 'https://via.placeholder.com/200'}" alt="${p.name}">
+                    <h3>${p.name}</h3>
+                    <p class="price-tag">${p.price.toLocaleString()} VNĐ</p>
+                    <button class="btn btn-primary" onclick="addToCart(${p.id}, '${p.name}', ${p.price})">Thêm vào giỏ 🛒</button>
+                </div>
+            `).join('');
+        }
+
+        // 3. Gọi API lấy toàn bộ sản phẩm
+        fetch('/api/products')
+            .then(res => res.json())
+            .then(data => renderProducts(data));
+
+        // 4. Hàm tìm kiếm
+        async function searchProducts() {
+            const keyword = document.getElementById('searchInput').value;
+            const res = await fetch(`/api/products/search?q=${keyword}`);
+            const products = await res.json();
+            renderProducts(products);
+        }
+
+        // 5. Thêm vào giỏ hàng
+        function addToCart(id, name, price) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const item = cart.find(i => i.id === id);
+            item ? item.quantity += 1 : cart.push({ id, name, price, quantity: 1 });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            alert(`Đã thêm "${name}" vào giỏ!`);
+        }
+    </script>
+</body>
+</html>

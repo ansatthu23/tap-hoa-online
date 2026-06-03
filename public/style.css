@@ -1,0 +1,45 @@
+/* 1. Reset & Cơ bản */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f8f9fa; color: #333; line-height: 1.5; }
+
+/* 2. Product Grid - Tối ưu lưới nhỏ gọn */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* Giảm minmax để Card nhỏ lại */
+    gap: 15px; /* Giảm khoảng cách giữa các card */
+    padding: 20px;
+    max-width: 1000px; /* Giới hạn độ rộng khung nhìn */
+    margin: 0 auto;
+}
+
+/* 3. Card Sản phẩm - Tinh tế */
+.product-card {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: 0.3s;
+}
+.product-card img {
+    width: 100px; height: 100px; /* Ảnh thu nhỏ để tăng thẩm mỹ */
+    object-fit: cover; border-radius: 8px; margin-bottom: 8px;
+}
+.product-card h3 { font-size: 0.9rem; margin-bottom: 5px; }
+.product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+
+/* 4. Nút bấm & Giá */
+.price-tag { color: #e74c3c; font-weight: bold; font-size: 0.95rem; margin: 5px 0; }
+.btn-primary { 
+    background: #3498db; color: white; border: none; padding: 6px 15px; 
+    border-radius: 20px; cursor: pointer; font-size: 0.8rem; transition: 0.3s;
+}
+.btn-primary:hover { background: #2980b9; }
+
+/* 5. Gọn gàng hóa Header & Content */
+.navbar { padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; background: white; box-shadow: 0 1px 5px rgba(0,0,0,0.05); }
+.main-content { padding: 20px; max-width: 1000px; margin: 0 auto; }
+
+/* 6. Hỗ trợ cho Cart (Giỏ hàng) */
+table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }

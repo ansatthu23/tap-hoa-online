@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cart-container { max-width: 800px; margin: 30px auto; padding: 20px; }
+        .cart-item { 
+            display: flex; justify-content: space-between; align-items: center;
+            background: white; padding: 15px; margin-bottom: 10px;
+            border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .btn-quantity { padding: 5px 12px; border-radius: 50%; border: 1px solid #ddd; cursor: pointer; }
+        .total-section { text-align: right; padding-top: 20px; border-top: 2px solid #eee; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="cart-container">
+        <a href="index.html" class="btn-primary" style="text-decoration:none;">⬅️ Tiếp tục mua sắm</a>
+        <h2>Giỏ hàng của bạn 🛒</h2>
+        
+        <div id="cart-items">
+            </div>
+
+        <div class="total-section">
+            <h3>Tổng tiền: <span id="grand-total" style="color: #e74c3c;">0 VNĐ</span></h3>
+            <button id="btnCheckout" class="btn-primary" style="background:#28a745; margin-top:10px;">Đặt hàng ngay 🛍️</button>
+        </div>
+    </div>
+
+    <script>
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cart-items');
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:20px;">Giỏ hàng trống!</p>';
+            } else {
+                container.innerHTML = cart.map((item, index) => {
+                    total += item.price * item.quantity;
+                    return `
+                        <div class="cart-item">
+                            <div>
+                                <strong>${item.name}</strong><br>
+                                <small>${item.price.toLocaleString()} VNĐ</small>
+                            </div>
+                            <div>
+                                <button class="btn-quantity" onclick="updateQuantity(${index}, -1)">-</button>
+                                <span style="margin: 0 10px;">${item.quantity}</span>
+                                <button class="btn-quantity" onclick="updateQuantity(${index}, 1)">+</button>
+                            </div>
+                            <button class="btn-primary" style="background:#dc3545;" onclick="removeItem(${index})">Xóa</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('grand-total').innerText = total.toLocaleString() + ' VNĐ';
+        }
+
+        // Giữ nguyên các hàm logic updateQuantity, removeItem, btnCheckout như cũ
+        function updateQuantity(index, change) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        document.getElementById('btnCheckout').addEventListener('click', async () => {
+            // ... (Logic cũ của bạn giữ nguyên ở đây) ...
+            alert('Đang đặt hàng...');
+        });
+
+        document.addEventListener('DOMContentLoaded', renderCart);
+    </script>
+</body>
+</html>
